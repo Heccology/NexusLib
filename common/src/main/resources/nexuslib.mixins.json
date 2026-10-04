@@ -12,6 +12,7 @@
     "FireBlockSetFlammableInvoker",
     "HoeItemMixin",
     "PointedDripstoneBlockMixin",
+    "RegistryDataLoaderMixin",
     "ShovelItemMixin",
     "WolfVariantsMixin"
   ],
