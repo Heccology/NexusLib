@@ -4,6 +4,8 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.serialization.MapCodec;
 import net.hecco.nexuslib.lib.util.ItemGroupAddition;
 import net.hecco.nexuslib.mixin.FireBlockSetFlammableInvoker;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -119,6 +121,11 @@ public interface NLRegistryHelper {
     <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void registerCommandArgumentType(String modId, String id, Class<A> clazz, ArgumentTypeInfo<A, T> serializer);
 
     Supplier<PoiType> registerPoiType(String modId, String id, Set<BlockState> matchingStates, int maxTickets, int validRange);
+
+    @SuppressWarnings("unchecked")
+    default <T extends CriterionTrigger<?>> Supplier<T> registerCriterionTriggerType(String modid, String id, Supplier<T> trigger) {
+        return register(modid, id, (Registry<T>) BuiltInRegistries.TRIGGER_TYPES, trigger);
+    }
 
     <T extends Structure> Supplier<StructureType<T>> registerStructureType(String modId, String id, Supplier<MapCodec<T>> pieceType);
     <T extends StructurePieceType> Supplier<T> registerStructurePiece(String modId, String id, Supplier<T> pieceType);

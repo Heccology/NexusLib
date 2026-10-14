@@ -1,6 +1,7 @@
 package net.hecco.nexuslib.registry;
 
 import net.hecco.nexuslib.NexusLib;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -23,8 +24,15 @@ public class NLTags {
         );
 
         private static TagKey<Biome> createBiomeTag(String name) {
-            return TagKey.create(Registries.BIOME,
-                    ResourceLocation.fromNamespaceAndPath(NexusLib.MOD_ID, name));
+            return TagKey.create(Registries.BIOME, NexusLib.id(name));
+        }
+    }
+
+    public static class DataComponentTags {
+        public static final TagKey<DataComponentType<?>> HAND_ANIMATION_IGNORED = createTagKey("hand_animation_ignored");
+
+        private static TagKey<DataComponentType<?>> createTagKey(String id) {
+            return TagKey.create(Registries.DATA_COMPONENT_TYPE, NexusLib.id(id));
         }
     }
 }
