@@ -3,6 +3,7 @@ package net.hecco.nexuslib;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.hecco.nexuslib.lib.cape.CapePayloadHandler;
+import net.hecco.nexuslib.lib.capeManager.NLCapeClientManager;
 import net.hecco.nexuslib.lib.loader_agnostic.commandRegistry.NLCommandRegistry;
 import net.hecco.nexuslib.platform.NeoForgeRegistryHelper;
 import net.hecco.nexuslib.platform.NLServices;
@@ -12,6 +13,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -31,6 +33,7 @@ public class NexusLibNeoForge {
 
         if (modEventBus != null) {
             modEventBus.addListener(this::onCommonSetup);
+            modEventBus.addListener(this::onClientSetup);
             modEventBus.addListener(this::registerPayloads);
         }
         NeoForge.EVENT_BUS.addListener(this::registerCommands);
@@ -54,4 +57,6 @@ public class NexusLibNeoForge {
     private void onCommonSetup(final FMLCommonSetupEvent event) {
         NexusLib.init();
     }
+
+    private void onClientSetup(final FMLClientSetupEvent event) { NLCapeClientManager.initialize(); }
 }

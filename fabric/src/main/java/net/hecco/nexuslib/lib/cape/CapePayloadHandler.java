@@ -2,7 +2,7 @@ package net.hecco.nexuslib.lib.cape;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.hecco.nexuslib.lib.util.NLCapeManager;
+import net.hecco.nexuslib.lib.capeManager.NLCapeManager;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class CapePayloadHandler {
@@ -12,13 +12,11 @@ public final class CapePayloadHandler {
     }
 
     public static void syncCape(ServerPlayer player) {
-        SyncCapePacket packet = new SyncCapePacket(player.getUUID(), NLCapeManager.getSelected(player.getUUID()));
+        SyncCapePacket packet = new SyncCapePacket(player.getUUID(), NLCapeManager.toClientID(player.getUUID()));
         ServerPlayNetworking.send(player, packet);
 
         for (ServerPlayer other : player.serverLevel().players()) {
-            if (other != player) {
-                ServerPlayNetworking.send(other, packet);
-            }
+            if (other != player) ServerPlayNetworking.send(other, packet);
         }
     }
 }

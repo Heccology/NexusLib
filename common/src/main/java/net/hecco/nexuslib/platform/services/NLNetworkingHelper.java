@@ -17,5 +17,5 @@ public interface NLNetworkingHelper {
 
     void sendToServer(CustomPacketPayload payload);
 
-    void sendSelectedCape(int index);
+    void sendSelectedCape(String id);
 }

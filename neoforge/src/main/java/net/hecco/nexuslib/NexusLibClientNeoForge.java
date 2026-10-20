@@ -1,9 +1,8 @@
 package net.hecco.nexuslib;
 
 import net.hecco.nexuslib.lib.cape.SetCapePacket;
+import net.hecco.nexuslib.lib.capeManager.NLCapeClientManager;
 import net.hecco.nexuslib.lib.paletteTemplateMatrixSpriteSource.NLSpriteSources;
-import net.hecco.nexuslib.lib.paletteTemplateMatrixSpriteSource.PaletteTemplateMatrix;
-import net.hecco.nexuslib.lib.util.NLCapeManager;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,7 +19,7 @@ public class NexusLibClientNeoForge {
 
         minecraft.execute(() -> {
             if (minecraft.player == null) return;
-            PacketDistributor.sendToServer(new SetCapePacket(NLCapeManager.getSelected(minecraft.player.getUUID())));
+            PacketDistributor.sendToServer(new SetCapePacket(NLCapeClientManager.capeID()));
         });
     }
 

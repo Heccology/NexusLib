@@ -18,7 +18,7 @@ public class NeoForgeNetworkingHelper implements NLNetworkingHelper {
     }
 
     @Override
-    public void sendSelectedCape(int index) {
-        PacketDistributor.sendToServer(new SetCapePacket(index));
+    public void sendSelectedCape(String id) {
+        PacketDistributor.sendToServer(new SetCapePacket(id));
     }
 }

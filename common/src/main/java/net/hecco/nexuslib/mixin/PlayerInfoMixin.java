@@ -1,7 +1,7 @@
 package net.hecco.nexuslib.mixin;
 
 import com.mojang.authlib.GameProfile;
-import net.hecco.nexuslib.lib.util.NLCapeManager;
+import net.hecco.nexuslib.lib.capeManager.NLCapeManager;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
@@ -16,13 +16,12 @@ import java.util.function.Supplier;
 
 @Mixin(PlayerInfo.class)
 public abstract class PlayerInfoMixin {
-    @Shadow @Final
-    private GameProfile profile;
+    @Shadow @Final private GameProfile profile;
     @Shadow @Final private Supplier<PlayerSkin> skinLookup;
 
     @Inject(method = "getSkin", at = @At("HEAD"), cancellable = true)
     private void nexuslib$getSkin(CallbackInfoReturnable<PlayerSkin> cir) {
-        ResourceLocation texture = NLCapeManager.getCape(profile.getId());
+        ResourceLocation texture = NLCapeManager.fetchCape(profile.getId());
         if (texture == null) return;
 
         PlayerSkin skin = skinLookup.get();

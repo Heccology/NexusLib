@@ -2,7 +2,8 @@ package net.hecco.nexuslib.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.hecco.nexuslib.lib.util.NLCapeManager;
+import net.hecco.nexuslib.lib.capeManager.NLCapeClientManager;
+import net.hecco.nexuslib.lib.capeManager.NLCapeManager;
 import net.hecco.nexuslib.platform.NLServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -26,17 +27,19 @@ public abstract class SkinCustomizationScreenMixin extends OptionsSubScreen {
     }
 
     @WrapOperation(method = "addOptions", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/OptionsList;addSmall(Ljava/util/List;)V"))
-    private void runiclib$addOptions(OptionsList instance, List<AbstractWidget> options, Operation<Void> original) {
+    private void nexuslib$addOptions(OptionsList instance, List<AbstractWidget> options, Operation<Void> original) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             UUID uuid = minecraft.player.getUUID();
 
-            if (!NLCapeManager.getCapes(uuid).isEmpty()) {
+            if (NLCapeClientManager.isCapeWorthy()) {
                 Button button = Button.builder(
                         Component.translatable("nexuslib.tooltip.cape_button", NLCapeManager.getSelectedName(uuid)),
-                        button1 -> {
+                        candidate -> {
                             NLServices.NETWORK.sendSelectedCape(NLCapeManager.next(uuid));
-                            button1.setMessage(Component.translatable("nexuslib.tooltip.cape_button", NLCapeManager.getSelectedName(uuid)));
+                            candidate.setMessage(Component.translatable("nexuslib.tooltip.cape_button", NLCapeManager.getSelectedName(uuid)));
+
+                            NLCapeClientManager.setCape(NLCapeManager.toClientID(uuid));
                         }
                 ).build();
                 options.add(button);

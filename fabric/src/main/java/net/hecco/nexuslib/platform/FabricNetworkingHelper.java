@@ -19,7 +19,7 @@ public class FabricNetworkingHelper implements NLNetworkingHelper {
     }
 
     @Override
-    public void sendSelectedCape(int index) {
-        ClientPlayNetworking.send(new SetCapePacket(index));
+    public void sendSelectedCape(String id) {
+        ClientPlayNetworking.send(new SetCapePacket(id));
     }
 }
