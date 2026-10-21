@@ -36,6 +36,8 @@ public interface ModIntegration {
 
     default void recipeGeneration(RecipeOutput output) {}
 
+    default void onCommonSetup() {}
+
     default Criterion<InventoryChangeTrigger.TriggerInstance> has(ResourceLocation id) {
         return CriteriaTriggers.INVENTORY_CHANGED.createCriterion(new InventoryChangeTrigger.TriggerInstance(Optional.empty(), InventoryChangeTrigger.TriggerInstance.Slots.ANY, List.of(ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM.get(id)).build())));
     }

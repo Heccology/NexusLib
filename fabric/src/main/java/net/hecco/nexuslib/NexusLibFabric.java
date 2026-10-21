@@ -13,6 +13,7 @@ import net.hecco.nexuslib.lib.cape.CapePayloadHandler;
 import net.hecco.nexuslib.lib.cape.ClearCapePacket;
 import net.hecco.nexuslib.lib.cape.SetCapePacket;
 import net.hecco.nexuslib.lib.cape.SyncCapePacket;
+import net.hecco.nexuslib.lib.compat.NLCompatAPI;
 import net.hecco.nexuslib.lib.loader_agnostic.commandRegistry.NLCommandRegistry;
 import net.hecco.nexuslib.lib.capeManager.NLCapeManager;
 import net.minecraft.commands.CommandBuildContext;
@@ -47,6 +48,8 @@ public class NexusLibFabric implements ModInitializer {
                 consumer.accept(dispatcher, registryAccess);
             }
         });
+
+        NLCompatAPI.onCommonSetup();
     }
 
     public void joinServerEvent(ServerGamePacketListenerImpl handler, PacketSender sender, MinecraftServer server) {

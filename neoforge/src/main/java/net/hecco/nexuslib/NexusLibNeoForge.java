@@ -4,6 +4,7 @@ package net.hecco.nexuslib;
 import com.mojang.brigadier.CommandDispatcher;
 import net.hecco.nexuslib.lib.cape.CapePayloadHandler;
 import net.hecco.nexuslib.lib.capeManager.NLCapeClientManager;
+import net.hecco.nexuslib.lib.compat.NLCompatAPI;
 import net.hecco.nexuslib.lib.loader_agnostic.commandRegistry.NLCommandRegistry;
 import net.hecco.nexuslib.platform.NeoForgeRegistryHelper;
 import net.hecco.nexuslib.platform.NLServices;
@@ -56,6 +57,7 @@ public class NexusLibNeoForge {
 
     private void onCommonSetup(final FMLCommonSetupEvent event) {
         NexusLib.init();
+        NLCompatAPI.onCommonSetup();
     }
 
     private void onClientSetup(final FMLClientSetupEvent event) { NLCapeClientManager.initialize(); }

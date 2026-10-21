@@ -44,4 +44,11 @@ public class NLCompatAPI {
         return null;
     }
 
+    public static void onCommonSetup() {
+        for (CompatManager manager : MANAGERS.values()) {
+            for (ModIntegration integration : manager.INTEGRATIONS) {
+                integration.onCommonSetup();
+            }
+        }
+    }
 }
