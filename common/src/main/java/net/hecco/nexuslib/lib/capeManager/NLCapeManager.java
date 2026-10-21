@@ -1,5 +1,6 @@
 package net.hecco.nexuslib.lib.capeManager;
 
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -12,6 +13,7 @@ import java.util.*;
  * @author Yirmiri (original code from RunicLib), Artyrian
  */
 public final class NLCapeManager {
+    public static final Component OFF_CAPE = Component.translatable("nexuslib.cape.vanilla");
     public static final Map<String, UUID> UUIDS = Map.ofEntries(
             Map.entry("Dev", UUID.fromString("380df991-f603-344c-a090-369bad2a924a")),
             Map.entry("Yirmiri", UUID.fromString("1cedf927-5c8f-4650-95e9-808fc8f94d00")),
@@ -69,8 +71,6 @@ public final class NLCapeManager {
 
     private static final List<NLCape> CAPES = new ArrayList<>();
     private static final Map<UUID, Integer> SELECTED = new HashMap<>();
-
-    private static final Map<ResourceLocation, String> NAMES = new HashMap<>();
 
     private static boolean INITED = false;
 
@@ -232,6 +232,32 @@ public final class NLCapeManager {
         }
         return null;
     }
+    public static Pair<String, Component> getNextCapeNotInGame(String id, UUID uuid) {
+        int maxSize = CAPES.size();
+
+        String idname = "";
+        Component cmpnt = OFF_CAPE;
+
+        NLCape pointer;
+        int pntrID = -1;
+        for (int i = 0; i < maxSize; i++)
+        {
+            pointer = getAssociatedCape(i);
+
+            if (pntrID > -1 || id.isEmpty()) {
+                if (i > pntrID && pointer.userIsWorthy(uuid)) {
+                    idname = pointer.getCapeName();
+                    cmpnt = Component.translatable(pointer.getComponentID());
+                    break;
+                }
+            }
+            else {
+                if (pointer.getCapeName().equals(id)) pntrID = i;
+            }
+        }
+
+        return Pair.of(idname, cmpnt);
+    }
 
     /////////////////////////////////////////////////////////////
 
@@ -272,7 +298,7 @@ public final class NLCapeManager {
 
     public static Component getSelectedName(UUID uuid) {
         int id = getAssociatedOrdinal(uuid);
-        if (id < 0 || id >= CAPES.size()) return Component.translatable("nexuslib.cape.vanilla");
+        if (id < 0 || id >= CAPES.size()) return OFF_CAPE;
 
         NLCape texture = getAssociatedCape(id);
         return Component.translatable(texture.getComponentID());

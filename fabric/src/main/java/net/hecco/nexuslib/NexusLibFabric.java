@@ -1,29 +1,16 @@
 package net.hecco.nexuslib;
 
-import com.mojang.brigadier.CommandDispatcher;
-import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
-import net.hecco.nexuslib.lib.cape.CapePayloadHandler;
-import net.hecco.nexuslib.lib.cape.ClearCapePacket;
-import net.hecco.nexuslib.lib.cape.SetCapePacket;
-import net.hecco.nexuslib.lib.cape.SyncCapePacket;
 import net.hecco.nexuslib.lib.compat.NLCompatAPI;
-import net.hecco.nexuslib.lib.loader_agnostic.commandRegistry.NLCommandRegistry;
-import net.hecco.nexuslib.lib.capeManager.NLCapeManager;
-import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
-
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
+import net.hecco.nexuslib.lib.loader_agnostic.NLCommonCode;
+import net.hecco.nexuslib.lib.networking.data.NLC2SPayloads;
+import net.hecco.nexuslib.lib.networking.data.payloads.ClearCapePacket;
+import net.hecco.nexuslib.lib.networking.data.payloads.SetCapePacket;
+import net.hecco.nexuslib.lib.networking.data.payloads.SyncCapePacket;
 
 public class NexusLibFabric implements ModInitializer {
     
@@ -31,48 +18,30 @@ public class NexusLibFabric implements ModInitializer {
     public void onInitialize() {
         NexusLib.init();
 
-        CapePayloadHandler.register();
-        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
-            ClientPlayNetworking.registerGlobalReceiver(SyncCapePacket.TYPE, SyncCapePacket::handle);
-            ClientPlayNetworking.registerGlobalReceiver(ClearCapePacket.TYPE, ClearCapePacket::handle);
-        }
-        ServerPlayNetworking.registerGlobalReceiver(SetCapePacket.TYPE, SetCapePacket::handle);
-        ServerPlayConnectionEvents.JOIN.register(this::joinServerEvent);
-        ServerPlayConnectionEvents.DISCONNECT.register(this::dcServerEvent);
-
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            for (Consumer<CommandDispatcher<CommandSourceStack>> consumer : NLCommandRegistry.getValues()) {
-                consumer.accept(dispatcher);
-            }
-            for (BiConsumer<CommandDispatcher<CommandSourceStack>, CommandBuildContext> consumer : NLCommandRegistry.getValues2()) {
-                consumer.accept(dispatcher, registryAccess);
-            }
-        });
+        networking();
+        events();
 
         NLCompatAPI.onCommonSetup();
     }
 
-    public void joinServerEvent(ServerGamePacketListenerImpl handler, PacketSender sender, MinecraftServer server) {
-        ServerPlayer player = handler.player;
+    public static void networking() {
+        // C2S
+        PayloadTypeRegistry.playC2S().register(SetCapePacket.TYPE, SetCapePacket.STREAM_CODEC);
+        // S2C
+        PayloadTypeRegistry.playS2C().register(SyncCapePacket.TYPE, SyncCapePacket.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(ClearCapePacket.TYPE, ClearCapePacket.STREAM_CODEC);
 
-        NLCapeManager.directIDSet(player.getUUID(), -1);
-
-        for (ServerPlayer other : player.serverLevel().players()) {
-            ServerPlayNetworking.send(player, new SyncCapePacket(other.getUUID(), NLCapeManager.toClientID(other.getUUID())));
-
-            if (other != player) {
-                ServerPlayNetworking.send(other, new SyncCapePacket(player.getUUID(), NLCapeManager.toClientID(player.getUUID())));
-            }
-        }
+        // Packets to Server
+        ServerPlayNetworking.registerGlobalReceiver(SetCapePacket.TYPE, (packet, context) -> {
+            NLC2SPayloads.setCape(context.player(), packet);
+        });
     }
 
-    private void dcServerEvent(ServerGamePacketListenerImpl handler, MinecraftServer server) {
-        ServerPlayer player = handler.player;
+    public static void events() {
 
-        NLCapeManager.free(player.getUUID());
+        ServerPlayConnectionEvents.JOIN.register((serverHandler, sender, server) -> NLCommonCode.serverLogin(serverHandler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((serverHandler, server) -> NLCommonCode.serverLogout(serverHandler.player));
 
-        for (ServerPlayer other : player.serverLevel().players()) {
-            ServerPlayNetworking.send(player, new ClearCapePacket(player.getUUID()));
-        }
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> NLCommonCode.commands(dispatcher, registryAccess));
     }
 }

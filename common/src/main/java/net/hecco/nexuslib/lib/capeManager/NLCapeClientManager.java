@@ -1,7 +1,5 @@
 package net.hecco.nexuslib.lib.capeManager;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import net.hecco.nexuslib.NexusLib;
 import net.hecco.nexuslib.platform.NLServices;
 import net.minecraft.FileUtil;
@@ -21,8 +19,6 @@ import java.util.UUID;
  * @author Yirmiri (original code from RunicLib), Artyrian
  */
 public class NLCapeClientManager {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-
     private static boolean CAPE_WORTHY = true;
     private static boolean INITED = false;
     private static Path FILE;
@@ -78,7 +74,6 @@ public class NLCapeClientManager {
             else return false;
         }
         catch (IOException ignored) {
-            NexusLib.LOGGER.error("e", ignored);
             return false;
         }
 

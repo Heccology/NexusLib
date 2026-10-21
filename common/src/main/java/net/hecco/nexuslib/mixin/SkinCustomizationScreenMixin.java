@@ -2,8 +2,10 @@ package net.hecco.nexuslib.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.datafixers.util.Pair;
 import net.hecco.nexuslib.lib.capeManager.NLCapeClientManager;
 import net.hecco.nexuslib.lib.capeManager.NLCapeManager;
+import net.hecco.nexuslib.lib.networking.data.payloads.SetCapePacket;
 import net.hecco.nexuslib.platform.NLServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -22,28 +24,40 @@ import java.util.UUID;
 
 @Mixin(SkinCustomizationScreen.class)
 public abstract class SkinCustomizationScreenMixin extends OptionsSubScreen {
-    private SkinCustomizationScreenMixin(Screen screen, Options options, Component title) {
-        super(screen, options, title);
-    }
+    // Irrelevant
+    private SkinCustomizationScreenMixin(Screen screen, Options options, Component title) { super(screen, options, title); }
 
     @WrapOperation(method = "addOptions", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/OptionsList;addSmall(Ljava/util/List;)V"))
     private void nexuslib$addOptions(OptionsList instance, List<AbstractWidget> options, Operation<Void> original) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null) {
-            UUID uuid = minecraft.player.getUUID();
+        UUID uuid = minecraft.getGameProfile().getId();
+        if (uuid != null && NLCapeClientManager.isCapeWorthy())
+        {
+            String capeid = NLCapeClientManager.capeID();
+            Component comp = (capeid.isEmpty()) ? NLCapeManager.OFF_CAPE : Component.translatable(NLCapeManager.getAssociatedCape(capeid).getComponentID());
 
-            if (NLCapeClientManager.isCapeWorthy()) {
-                Button button = Button.builder(
-                        Component.translatable("nexuslib.tooltip.cape_button", NLCapeManager.getSelectedName(uuid)),
-                        candidate -> {
-                            NLServices.NETWORK.sendSelectedCape(NLCapeManager.next(uuid));
-                            candidate.setMessage(Component.translatable("nexuslib.tooltip.cape_button", NLCapeManager.getSelectedName(uuid)));
+            Button button = Button.builder(
+                    Component.translatable("nexuslib.tooltip.cape_button", comp),
+                    candidate -> {
+                        String toSet = "";
+                        Component name;
 
-                            NLCapeClientManager.setCape(NLCapeManager.toClientID(uuid));
+                        if (minecraft.player != null && minecraft.getConnection() != null) {
+                            toSet = NLCapeManager.next(uuid);
+                            name = NLCapeManager.getSelectedName(uuid);
+                            NLServices.NETWORK.sendToServer(new SetCapePacket(toSet));
                         }
-                ).build();
-                options.add(button);
-            }
+                        else {
+                            Pair<String, Component> pair = NLCapeManager.getNextCapeNotInGame(NLCapeClientManager.capeID(), uuid);
+                            toSet = pair.getFirst();
+                            name = pair.getSecond();
+                        }
+
+                        candidate.setMessage(Component.translatable("nexuslib.tooltip.cape_button", name));
+                        NLCapeClientManager.setCape(toSet);
+                    }
+            ).build();
+            options.add(button);
         }
         original.call(instance, options);
     }

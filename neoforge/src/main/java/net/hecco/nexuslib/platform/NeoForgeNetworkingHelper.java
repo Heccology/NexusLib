@@ -1,6 +1,5 @@
 package net.hecco.nexuslib.platform;
 
-import net.hecco.nexuslib.lib.cape.SetCapePacket;
 import net.hecco.nexuslib.platform.services.NLNetworkingHelper;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,10 +14,5 @@ public class NeoForgeNetworkingHelper implements NLNetworkingHelper {
     @Override
     public void sendToServer(CustomPacketPayload payload) {
         PacketDistributor.sendToServer(payload);
-    }
-
-    @Override
-    public void sendSelectedCape(String id) {
-        PacketDistributor.sendToServer(new SetCapePacket(id));
     }
 }
