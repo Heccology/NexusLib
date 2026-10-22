@@ -7,8 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 import java.util.UUID;
 
-public record ClearCapePacket(UUID player) implements CustomPacketPayload
-{
+public record ClearCapePacket(UUID player) implements CustomPacketPayload {
     public static final Type<ClearCapePacket> TYPE = new Type<>(NLS2CPayloads.CLEAR_CAPE);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ClearCapePacket> STREAM_CODEC =

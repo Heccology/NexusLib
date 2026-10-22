@@ -81,8 +81,6 @@ public class NLCapeClientManager {
     }
 
     public static void save() {
-        Minecraft minecraft = Minecraft.getInstance();
-
         try {
             if (FILE.getParent() != null) FileUtil.createDirectoriesSafe(FILE.getParent());
             Writer writer = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8);
