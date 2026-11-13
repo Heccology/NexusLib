@@ -28,7 +28,10 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -54,6 +57,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import oshi.util.tuples.Pair;
 
@@ -396,6 +400,13 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
                         new PackSelectionConfig(required, Pack.Position.TOP, false)
                 )));
             }
+        });
+    }
+
+    @Override
+    public void registerDefaultAttributes(Supplier<?> entity, Supplier<AttributeSupplier.Builder> attributes) {
+        this.eventBus.addListener((EntityAttributeCreationEvent event) -> {
+            event.put((EntityType<? extends LivingEntity>) entity.get(), attributes.get().build());
         });
     }
 }

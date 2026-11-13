@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FastColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import java.util.List;
+import java.util.Map;
 
 @Mixin(Gui.class)
 public abstract class GuiMixin {
@@ -30,10 +32,12 @@ public abstract class GuiMixin {
 
     @Shadow public abstract Font getFont();
 
+    @Shadow private int toolHighlightTimer;
+
     @Inject(method = "renderSelectedItemName", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)I", ordinal = 0), locals = LocalCapture.CAPTURE_FAILEXCEPTION, cancellable = true)
     private void nexuslib$CustomSelectedItemNametags(GuiGraphics guiGraphics, CallbackInfo ci, MutableComponent mutableComponent, int i, int j, int k, int l) {
         if (NLSelectedItemNametagRegistry.getValues().containsKey(lastToolHighlight.getItem())) {
-            List<Component> strings = NLSelectedItemNametagRegistry.getValues().get(lastToolHighlight.getItem()).apply(lastToolHighlight, mutableComponent);
+            List<Component> strings = NLSelectedItemNametagRegistry.getValues().get(lastToolHighlight.getItem()).components().apply(lastToolHighlight, mutableComponent);
             int size = strings.size();
             for (int line = 0; line < size; line++) {
                 int offset = line == 0 ? 2 : 0;
@@ -46,13 +50,27 @@ public abstract class GuiMixin {
         }
     }
 
+    @Inject(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getSelected()Lnet/minecraft/world/item/ItemStack;"))
+    private void nexuslib$persistentItemNametags(CallbackInfo ci) {
+        ItemStack itemStack = this.minecraft.player.getInventory().getSelected();
+        Map<Item, NLSelectedItemNametagRegistry.CustomItemNametag> customNametags = NLSelectedItemNametagRegistry.getValues();
+        if (customNametags.containsKey(itemStack.getItem())) {
+            NLSelectedItemNametagRegistry.CustomItemNametag nametag = customNametags.get(itemStack.getItem());
+            if (nametag.persistent().apply(itemStack, itemStack.getHoverName())) {
+                this.toolHighlightTimer = (int)(40 * this.minecraft.options.notificationDisplayTime().get());
+            }
+        }
+    }
+
     @ModifyExpressionValue(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;equals(Ljava/lang/Object;)Z"))
     private boolean nexuslib$CorrectlyUpdateCustomItemNametags(boolean original, @Local(ordinal = 0) ItemStack itemstack) {
         boolean condition = true;
-        if (NLSelectedItemNametagRegistry.getValues().containsKey(lastToolHighlight.getItem())) {
-            List<Component> strings = NLSelectedItemNametagRegistry.getValues().get(lastToolHighlight.getItem()).apply(lastToolHighlight, lastToolHighlight.getHoverName());
-            if (NLSelectedItemNametagRegistry.getValues().containsKey(itemstack.getItem())) {
-                List<Component> strings2 = NLSelectedItemNametagRegistry.getValues().get(itemstack.getItem()).apply(itemstack, itemstack.getHoverName());
+        Map<Item, NLSelectedItemNametagRegistry.CustomItemNametag> customNametags = NLSelectedItemNametagRegistry.getValues();
+        if (customNametags.containsKey(lastToolHighlight.getItem())) {
+            NLSelectedItemNametagRegistry.CustomItemNametag nametag = customNametags.get(lastToolHighlight.getItem());
+            List<Component> strings = nametag.components().apply(lastToolHighlight, lastToolHighlight.getHoverName());
+            if (customNametags.containsKey(itemstack.getItem())) {
+                List<Component> strings2 = customNametags.get(itemstack.getItem()).components().apply(itemstack, itemstack.getHoverName());
                 condition = strings.equals(strings2);
             }
         }

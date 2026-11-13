@@ -50,7 +50,7 @@ public final class NLCapeManager {
             Map.entry("estarlightp", UUID.fromString("24f93698-b326-4c4d-991d-24c424438a1d")),
             Map.entry("Grae2016", UUID.fromString("054cc975-2e89-4071-b27d-bb955ff48585")),
             Map.entry("Soul_bolt", UUID.fromString("b80e0524-dd94-4246-a611-d4ab81e7647d")),
-            Map.entry("Sp71ng", UUID.fromString("90d46a0f-0154-410c-9f78-4ff2c8d0780a")),
+            Map.entry("Sp71ng", UUID.fromString("f00b7e88-6847-4437-9ca2-a8c367e3f9a3")),
             Map.entry("Simeeow", UUID.fromString("e5f583c3-c3ea-4131-86b8-da100024c035")),
             Map.entry("HatsuneTreeku", UUID.fromString("eed3424a-d3a1-412f-8664-e528da458139")),
             Map.entry("TancrebitPC", UUID.fromString("348bdf55-217e-4b47-80e7-1615172726df")),

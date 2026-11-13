@@ -11,13 +11,17 @@ import java.util.Map;
 import java.util.function.BiFunction;
 
 public class NLSelectedItemNametagRegistry {
-    private static final Map<Item, BiFunction<ItemStack, Component, List<Component>>> REGISTRY = new LinkedHashMap<>();
+    private static final Map<Item, CustomItemNametag> REGISTRY = new LinkedHashMap<>();
 
-    public static void register(ItemLike item, BiFunction<ItemStack, Component, List<Component>> components) {
-        REGISTRY.put(item.asItem(), components);
+    public static void register(ItemLike item, CustomItemNametag nametag) {
+        REGISTRY.put(item.asItem(), nametag);
     }
 
-    public static Map<Item, BiFunction<ItemStack, Component, List<Component>>> getValues() {
+    public static Map<Item, CustomItemNametag> getValues() {
         return REGISTRY;
+    }
+
+    public record CustomItemNametag(BiFunction<ItemStack, Component, List<Component>> components, BiFunction<ItemStack, Component, Boolean> persistent) {
+
     }
 }
