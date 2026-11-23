@@ -26,7 +26,10 @@ public class NLCapeClientManager {
     private static String CAPE_ID = "";
 
     public static void initialize() {
-        if (INITED) throw new IllegalArgumentException("NLCapeClientManager was already initialized");
+        if (INITED) {
+            NexusLib.LOGGER.warn("NLCapeClientManager was already initialized");
+            return;
+        }
         INITED = true;
 
         UUID uid = Minecraft.getInstance().getUser().getProfileId();

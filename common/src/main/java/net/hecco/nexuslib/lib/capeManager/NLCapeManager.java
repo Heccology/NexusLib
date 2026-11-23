@@ -1,6 +1,7 @@
 package net.hecco.nexuslib.lib.capeManager;
 
 import com.mojang.datafixers.util.Pair;
+import net.hecco.nexuslib.NexusLib;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -75,7 +76,10 @@ public final class NLCapeManager {
     private static boolean INITED = false;
 
     public static void initialize() {
-        if (INITED) throw new IllegalArgumentException("NLCapeManager was already initialized");
+        if (INITED) {
+            NexusLib.LOGGER.warn("NLCapeManager was already initialized");
+            return;
+        }
         INITED = true;
 
         CAPES.add(new NLCape(
