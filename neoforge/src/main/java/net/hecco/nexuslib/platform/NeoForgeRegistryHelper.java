@@ -18,6 +18,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -58,7 +59,9 @@ import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import oshi.util.tuples.Pair;
 
 import java.nio.file.Path;
@@ -145,6 +148,14 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         registry = (DeferredRegister<T>) registries.get(Registries.ENTITY_TYPE);
         registry.register(id, supplier);
         return () -> (T) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath(modId, id));
+    }
+
+    @Override
+    public <T> Supplier<EntityDataSerializer<T>> registerEntityDataSerializer(String modId, String id, Supplier<EntityDataSerializer<T>> supplier) {
+        DeferredRegister<EntityDataSerializer<?>> reg = DeferredRegister.create(NeoForgeRegistries.ENTITY_DATA_SERIALIZERS, modId);
+        DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<T>> holder = reg.register(id, supplier);
+        reg.register(eventBus);
+        return holder;
     }
 
     @Override

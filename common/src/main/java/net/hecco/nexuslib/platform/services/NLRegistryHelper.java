@@ -17,6 +17,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -99,6 +100,8 @@ public interface NLRegistryHelper {
     }
 
     <T extends EntityType<?>> Supplier<T> registerEntityType(String modid, String id, Supplier<T> supplier);
+
+    <T> Supplier<EntityDataSerializer<T>> registerEntityDataSerializer(String modId, String id, Supplier<EntityDataSerializer<T>> supplier);
 
     Holder<SoundEvent> registerSoundReference(String modId, String id);
 
