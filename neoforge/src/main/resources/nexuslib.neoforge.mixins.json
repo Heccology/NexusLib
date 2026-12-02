@@ -4,7 +4,8 @@
   "package": "net.hecco.nexuslib.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "LiquidBlockMixin"
+    "LiquidBlockMixin",
+    "ReloadableServerRegMixin"
   ],
   "client": [
     "GuiMixin"

@@ -1,5 +1,9 @@
 package net.hecco.nexuslib.platform.services;
 
+import net.hecco.nexuslib.NexusLib;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootTable;
+
 import java.nio.file.Path;
 
 public interface NLPlatformHelper {
@@ -43,4 +47,16 @@ public interface NLPlatformHelper {
     }
 
     boolean isClientSide();
+
+    /**
+     * Sets the loot table ID - only works on specific platforms, i.e. NeoForge.
+     */
+    default void setLootTableID(LootTable table, ResourceLocation id) {
+        try {
+            throw new IllegalArgumentException("This method doesn't work on this platform - please don't use this");
+        }
+        catch (IllegalArgumentException exc) {
+            NexusLib.LOGGER.error("Cannot invoke setLootTableID, see below:", exc);
+        }
+    }
 }

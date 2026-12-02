@@ -13,7 +13,11 @@
     "PointedDripstoneBlockMixin",
     "RegistryDataLoaderMixin",
     "ShovelItemMixin",
-    "WolfVariantsMixin"
+    "WolfVariantsMixin",
+    "loot.LootBuilderMixin",
+    "loot.LootPoolBuilderMixin",
+    "loot.LootPoolMixin",
+    "loot.LootTableMixin"
   ],
   "client": [
     "GameRendererMixin",
