@@ -9,7 +9,8 @@
     "ReloadableServerRegMixin"
   ],
   "client": [
-    "GuiMixin"
+    "GuiMixin",
+    "CloudParticleEngineMixin"
   ],
   "server": [],
   "injectors": {
