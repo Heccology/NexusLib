@@ -29,7 +29,6 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -39,11 +38,9 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -62,7 +59,6 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import oshi.util.tuples.Pair;
 
 import java.nio.file.Path;
 import java.util.*;
@@ -73,10 +69,10 @@ import java.util.function.UnaryOperator;
 
 public class NeoForgeRegistryHelper implements NLRegistryHelper {
     private final Map<String, Map<ResourceKey<? extends Registry<?>>, DeferredRegister<?>>> mod_registries = new HashMap<>();
-    private IEventBus eventBus = ModLoadingContext.get().getActiveContainer().getEventBus();
+    private Supplier<IEventBus> eventBus = () -> ModLoadingContext.get().getActiveContainer().getEventBus();
 
     public NeoForgeRegistryHelper(IEventBus eventBus) {
-        this.eventBus = eventBus;
+        this.eventBus = () -> eventBus;
     }
 
     public NeoForgeRegistryHelper() {
@@ -90,7 +86,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
     @Override
     public <T> Supplier<T> register(String modId, String id, Registry<T> registry1, Supplier<T> supplier) {
         DeferredRegister<T> deferredRegister = DeferredRegister.create(registry1.key(), modId);
-        deferredRegister.register(eventBus);
+        deferredRegister.register(eventBus.get());
         deferredRegister.register(id, supplier);
         return () -> registry1.get(ResourceLocation.fromNamespaceAndPath(modId, id));
     }
@@ -101,7 +97,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(registry1.key())) {
             var i = DeferredRegister.create((ResourceKey) registry1.key(), modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(registry1.key(), i);
         }
         registry = (DeferredRegister<T>) registries.get(registry1.key());
@@ -117,7 +113,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
 
         if (!registries.containsKey(registryKey)) {
             var i = DeferredRegister.create((ResourceKey) registryKey, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(registryKey, i);
         }
         var registry = (DeferredRegister<BlockEntityType<?>>) registries.get(registryKey);
@@ -142,7 +138,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
 
         if (!registries.containsKey(Registries.ENTITY_TYPE)) {
             var i = DeferredRegister.create(Registries.ENTITY_TYPE, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.ENTITY_TYPE, i);
         }
         registry = (DeferredRegister<T>) registries.get(Registries.ENTITY_TYPE);
@@ -154,7 +150,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
     public <T> Supplier<EntityDataSerializer<T>> registerEntityDataSerializer(String modId, String id, Supplier<EntityDataSerializer<T>> supplier) {
         DeferredRegister<EntityDataSerializer<?>> reg = DeferredRegister.create(NeoForgeRegistries.ENTITY_DATA_SERIALIZERS, modId);
         DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<T>> holder = reg.register(id, supplier);
-        reg.register(eventBus);
+        reg.register(eventBus.get());
         return holder;
     }
 
@@ -165,7 +161,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.SOUND_EVENT)) {
             var i = DeferredRegister.create((ResourceKey) Registries.SOUND_EVENT, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.SOUND_EVENT, i);
         }
         registry = (DeferredRegister<SoundEvent>) registries.get(Registries.SOUND_EVENT);
@@ -180,7 +176,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.DATA_COMPONENT_TYPE)) {
             registry = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, modId);
-            registry.register(eventBus);
+            registry.register(eventBus.get());
             registries.put(Registries.DATA_COMPONENT_TYPE, registry);
         } else {
             registry = (DeferredRegister.DataComponents) registries.get(Registries.DATA_COMPONENT_TYPE);
@@ -196,7 +192,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.PARTICLE_TYPE)) {
             var i = DeferredRegister.create(Registries.PARTICLE_TYPE, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.PARTICLE_TYPE, i);
         }
         registry = (DeferredRegister<ParticleType<?>>) registries.get(Registries.PARTICLE_TYPE);
@@ -211,7 +207,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.PARTICLE_TYPE)) {
             var i = DeferredRegister.create(Registries.PARTICLE_TYPE, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.PARTICLE_TYPE, i);
         }
         registry = (DeferredRegister<ParticleType<?>>) registries.get(Registries.PARTICLE_TYPE);
@@ -234,7 +230,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.MENU)) {
             var i = DeferredRegister.create(Registries.MENU, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.MENU, i);
         }
         registry = (DeferredRegister<MenuType<?>>) registries.get(Registries.MENU);
@@ -248,7 +244,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.RECIPE_TYPE)) {
             var i = DeferredRegister.create(Registries.RECIPE_TYPE, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.RECIPE_TYPE, i);
         }
         registry = (DeferredRegister<RecipeType<?>>) registries.get(Registries.RECIPE_TYPE);
@@ -263,7 +259,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.RECIPE_SERIALIZER)) {
             var i = DeferredRegister.create(Registries.RECIPE_SERIALIZER, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.RECIPE_SERIALIZER, i);
         }
         registry = (DeferredRegister<RecipeSerializer<?>>) registries.get(Registries.RECIPE_SERIALIZER);
@@ -278,7 +274,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.COMMAND_ARGUMENT_TYPE)) {
             var i = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.COMMAND_ARGUMENT_TYPE, i);
         }
         registry = (DeferredRegister<ArgumentTypeInfo<?, ?>>) registries.get(Registries.COMMAND_ARGUMENT_TYPE);
@@ -296,7 +292,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.POINT_OF_INTEREST_TYPE)) {
             var i = DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.POINT_OF_INTEREST_TYPE, i);
         }
         registry = (DeferredRegister<PoiType>) registries.get(Registries.POINT_OF_INTEREST_TYPE);
@@ -311,7 +307,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.STRUCTURE_TYPE)) {
             var i = DeferredRegister.create(Registries.STRUCTURE_TYPE, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.STRUCTURE_TYPE, i);
         }
         registry = (DeferredRegister<StructureType<T>>) registries.get(Registries.STRUCTURE_TYPE);
@@ -326,7 +322,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.STRUCTURE_PIECE)) {
             var i = DeferredRegister.create(Registries.STRUCTURE_PIECE, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.STRUCTURE_PIECE, i);
         }
         registry = (DeferredRegister<StructurePieceType>) registries.get(Registries.STRUCTURE_PIECE);
@@ -341,7 +337,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
         var registries = startRegistry(modId);
         if (!registries.containsKey(Registries.STRUCTURE_PROCESSOR)) {
             var i = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, modId);
-            i.register(eventBus);
+            i.register(eventBus.get());
             registries.put(Registries.STRUCTURE_PROCESSOR, i);
         }
         registry = (DeferredRegister<StructureProcessorType<P>>) registries.get(Registries.STRUCTURE_PROCESSOR);
@@ -352,7 +348,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
 
     @Override
     public void addItemsToItemGroup(ResourceKey<CreativeModeTab> tab, ArrayList<ItemGroupAddition> items) {
-        this.eventBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+        this.eventBus.get().addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == tab) {
                 items.forEach(addition -> {
                     switch (addition.type()) {
@@ -386,7 +382,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
 
     @Override
     public void registerBuiltInResourcepack(String modId, String packId, String displayName, boolean required, boolean enabledByDefault) {
-        this.eventBus.addListener((AddPackFindersEvent event) -> {
+        this.eventBus.get().addListener((AddPackFindersEvent event) -> {
             if (event.getPackType() == PackType.CLIENT_RESOURCES) {
                 Path path = ModList.get().getModFileById(modId).getFile().findResource("resourcepacks/" + packId);
                 event.addRepositorySource(source -> source.accept(new Pack(
@@ -401,7 +397,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
 
     @Override
     public void registerBuiltInDatapack(String modId, String packId, String displayName, boolean required, boolean enabledByDefault) {
-        this.eventBus.addListener((AddPackFindersEvent event) -> {
+        this.eventBus.get().addListener((AddPackFindersEvent event) -> {
             if (event.getPackType() == PackType.SERVER_DATA) {
                 Path path = ModList.get().getModFileById(modId).getFile().findResource("resourcepacks/" + packId);
                 event.addRepositorySource(source -> source.accept(new Pack(
@@ -416,7 +412,7 @@ public class NeoForgeRegistryHelper implements NLRegistryHelper {
 
     @Override
     public void registerDefaultAttributes(Supplier<?> entity, Supplier<AttributeSupplier.Builder> attributes) {
-        this.eventBus.addListener((EntityAttributeCreationEvent event) -> {
+        this.eventBus.get().addListener((EntityAttributeCreationEvent event) -> {
             event.put((EntityType<? extends LivingEntity>) entity.get(), attributes.get().build());
         });
     }
