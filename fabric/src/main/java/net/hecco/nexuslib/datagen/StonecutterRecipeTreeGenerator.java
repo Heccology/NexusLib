@@ -12,9 +12,9 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 public class StonecutterRecipeTreeGenerator {
-    public static List<Map.Entry<ItemLike, ItemLike>> SHADOW_RECIPES = new ArrayList<>();
-    public static List<Map.Entry<ItemLike, ItemLike>> RECIPES = new ArrayList<>();
-    private static final Map<Map.Entry<ItemLike, ItemLike>, Integer> ENTRY_TO_COUNT = new HashMap<>();
+    public List<Map.Entry<ItemLike, ItemLike>> SHADOW_RECIPES = new ArrayList<>();
+    public List<Map.Entry<ItemLike, ItemLike>> RECIPES = new ArrayList<>();
+    private final Map<Map.Entry<ItemLike, ItemLike>, Integer> ENTRY_TO_COUNT = new HashMap<>();
 
     public StonecutterRecipeTreeGenerator() {
     }
@@ -45,22 +45,22 @@ public class StonecutterRecipeTreeGenerator {
         for (Map.Entry<ItemLike, ItemLike> entry : RECIPES) {
             FabricRecipeProvider.stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, entry.getValue(), entry.getKey(), ENTRY_TO_COUNT.get(entry));
         }
-        List<Map.Entry<ItemLike, ItemLike>> RECIPES = new ArrayList<>(Stream.concat(StonecutterRecipeTreeGenerator.RECIPES.stream(), SHADOW_RECIPES.stream()).toList());
-        for (Map.Entry<ItemLike, ItemLike> entry : RECIPES) {
-            if (RECIPES.contains(entry)) {
-                for (Map.Entry<ItemLike, ItemLike> secondEntry : RECIPES) {
+        List<Map.Entry<ItemLike, ItemLike>> recipes = new ArrayList<>(Stream.concat(RECIPES.stream(), SHADOW_RECIPES.stream()).toList());
+        for (Map.Entry<ItemLike, ItemLike> entry : recipes) {
+            if (recipes.contains(entry)) {
+                for (Map.Entry<ItemLike, ItemLike> secondEntry : recipes) {
                     if (secondEntry.getValue() == entry.getKey()) {
                         FabricRecipeProvider.stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, entry.getValue(), secondEntry.getKey(), ENTRY_TO_COUNT.get(entry));
 
-                        for (Map.Entry<ItemLike, ItemLike> thirdEntry : RECIPES) {
+                        for (Map.Entry<ItemLike, ItemLike> thirdEntry : recipes) {
                             if (thirdEntry.getValue() == secondEntry.getKey()) {
                                 FabricRecipeProvider.stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, entry.getValue(), thirdEntry.getKey(), ENTRY_TO_COUNT.get(entry));
 
-                                for (Map.Entry<ItemLike, ItemLike> fourthEntry : RECIPES) {
+                                for (Map.Entry<ItemLike, ItemLike> fourthEntry : recipes) {
                                     if (fourthEntry.getValue() == thirdEntry.getKey()) {
                                         FabricRecipeProvider.stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, entry.getValue(), fourthEntry.getKey(), ENTRY_TO_COUNT.get(entry));
 
-                                        for (Map.Entry<ItemLike, ItemLike> fifthEntry : RECIPES) {
+                                        for (Map.Entry<ItemLike, ItemLike> fifthEntry : recipes) {
                                             if (fifthEntry.getValue() == fourthEntry.getKey()) {
                                                 FabricRecipeProvider.stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, entry.getValue(), fifthEntry.getKey(), ENTRY_TO_COUNT.get(entry));
                                             }

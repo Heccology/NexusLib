@@ -19,6 +19,7 @@ public class NLLangGen extends FabricLanguageProvider {
         builder.add("nexuslib.cape.nexuslib", "NexusLib Contributor");
         builder.add("nexuslib.cape.subterrous", "Subterrous Contributor");
         builder.add("nexuslib.cape.subterrous_super", "Subt. Super Contributor");
+        builder.add("nexuslib.cape.subterrous_1_0", "Subterrous 1.0 Playtester");
         builder.add("nexuslib.cape.feldspar", "Feldspar");
         builder.add("nexuslib.tooltip.cape_button", "Heccology Cape: %s");
     }

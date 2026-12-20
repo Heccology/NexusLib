@@ -9,9 +9,13 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.Nullable;
+import oshi.util.tuples.Pair;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -34,7 +38,12 @@ public interface ModIntegration {
     @Nullable
     default String getDatapackName() {return null;}
 
-    default void recipeGeneration(RecipeOutput output) {}
+    default Pair<List<Map.Entry<ItemLike, Pair<ItemLike, Integer>>>, List<Map.Entry<ItemLike, Pair<ItemLike, Integer>>>> recipeGeneration(RecipeOutput output, List<Map.Entry<ItemLike, Pair<ItemLike, Integer>>> recipes, List<Map.Entry<ItemLike, Pair<ItemLike, Integer>>> shadowRecipes) {
+        return new Pair<>(new ArrayList<>(), new ArrayList<>());
+    }
+
+    default void recipeGeneration(RecipeOutput output) {
+    }
 
     default void onCommonSetup() {}
 
