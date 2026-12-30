@@ -355,7 +355,7 @@ public final class NLCapeManager {
     /////////////////////////////////////////////////////////////
 
     public static String getFirstApplicableCape(UUID uuid) {
-        if (!NLCapeManager.UUIDS.values().contains(uuid)) return "";
+        if (!NLCapeManager.UUIDS.values().contains(uuid) || uuid.equals(NLCapeManager.UUIDS.get("Yirmiri"))) return "";
 
         int maxSize = CAPES.size();
         NLCape pointer;
